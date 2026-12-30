@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { LabChrome, Metric, PlayButtons, SliderField } from '../components/LabChrome.tsx'
 import { canvasDpr, useCanvasSize } from '../hooks/useCanvas.ts'
 import { usePlayLoop } from '../hooks/usePlayLoop.ts'
@@ -22,6 +22,8 @@ function evalLand(kind: Landscape, x: number, y: number) {
 
 const RANGE = 4
 const SLUG = 'gradient-descent'
+const DEFAULT_KIND: Landscape = 'bowl'
+const DEFAULT_START: Point = { x: -3.2, y: 2.4 }
 
 function outcomeFromStatus(status: string, playing: boolean, steps: number): LabOutcome {
   if (status.includes('发散') || status.includes('冲出')) return 'escaped'
@@ -170,10 +172,10 @@ export function GradientDescentLab() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const { wrapRef, size } = useCanvasSize(canvasRef)
   const reducedMotion = usePrefersReducedMotion()
-  const [kind, setKind] = useState<Landscape>('bowl')
+  const [kind, setKind] = useState<Landscape>(DEFAULT_KIND)
   const [lr, setLr] = useState(0.18)
   const [momentum, setMomentum] = useState(0.6)
-  const [start, setStart] = useState<Point>({ x: -3.2, y: 2.4 })
+  const [start, setStart] = useState<Point>(DEFAULT_START)
   const [pos, setPos] = useState<Point>(start)
   const [drawPos, setDrawPos] = useState<Point>(start)
   const [vel, setVel] = useState<Point>({ x: 0, y: 0 })
@@ -184,7 +186,7 @@ export function GradientDescentLab() {
   const metrics = useMemo(() => evalLand(kind, pos.x, pos.y), [kind, pos])
   const outcome = outcomeFromStatus(status, playing, history.length - 1)
 
-  const reset = (nextStart = start, nextKind = kind) => {
+  const reset = useCallback((nextStart = start, nextKind = kind) => {
     setPlaying(false)
     setPos(nextStart)
     setDrawPos(nextStart)
@@ -192,7 +194,11 @@ export function GradientDescentLab() {
     setHistory([nextStart])
     setKind(nextKind)
     setStatus('已重置')
-  }
+  }, [kind, start])
+  const resetRef = useRef(reset)
+  useEffect(() => {
+    resetRef.current = reset
+  }, [reset])
 
   const stateRef = useRef({ kind, lr, momentum, pos, vel, history })
   useEffect(() => {
@@ -241,19 +247,21 @@ export function GradientDescentLab() {
   useEffect(() => {
     return subscribeLabCommand(SLUG, (command) => {
       if (command.type === 'prepare-challenge') {
+        setKind(DEFAULT_KIND)
+        setStart(DEFAULT_START)
         setLr(command.lr)
         setMomentum(command.momentum)
         setPlaying(false)
-        setPos(start)
-        setDrawPos(start)
+        setPos(DEFAULT_START)
+        setDrawPos(DEFAULT_START)
         setVel({ x: 0, y: 0 })
-        setHistory([start])
+        setHistory([DEFAULT_START])
         setStatus('挑战参数已设好，请点播放或下一步')
       }
       if (command.type === 'play') setPlaying(true)
-      if (command.type === 'reset') reset()
+      if (command.type === 'reset') resetRef.current()
     })
-  }, [kind, start])
+  }, [])
 
   useEffect(() => {
     const steps = history.length - 1

@@ -20,7 +20,13 @@ export function loadChallenges(): ChallengeMap {
 }
 
 export function saveChallenge(id: string, record: ChallengeRecord): ChallengeMap {
-  const next = { ...loadChallenges(), [id]: record }
+  const current = loadChallenges()
+  const previous = current[id]
+  const nextRecord =
+    previous?.passed && !record.passed
+      ? { choice: previous.choice || record.choice, passed: true }
+      : record
+  const next = { ...current, [id]: nextRecord }
   localStorage.setItem(KEY, JSON.stringify(next))
   window.dispatchEvent(new Event('ai-lab-challenges'))
   return next

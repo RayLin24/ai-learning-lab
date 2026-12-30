@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { loadChallenges, saveChallenge } from '../../lib/challenges.ts'
 import { sendLabCommand, subscribeLabStatus, type LabOutcome } from '../../lib/labBridge.ts'
 import type { PredictChallengeSpec } from '../../types.ts'
@@ -21,27 +21,45 @@ export function PredictChallenge({
   const [passed, setPassed] = useState(Boolean(stored?.passed))
   const [observed, setObserved] = useState<LabOutcome>('idle')
   const [revealed, setRevealed] = useState(Boolean(stored?.passed))
+  const attemptActive = useRef(false)
+  const passedRef = useRef(Boolean(stored?.passed))
+  const choiceRef = useRef(stored?.choice ?? '')
+
+  useEffect(() => {
+    passedRef.current = passed
+  }, [passed])
+
+  useEffect(() => {
+    choiceRef.current = choice
+  }, [choice])
 
   useEffect(() => {
     return subscribeLabStatus(lessonSlug, (event) => {
       setObserved(event.outcome)
       if (!event.terminal) return
-      if (!choice) return
+      if (passedRef.current || loadChallenges()[spec.id]?.passed) {
+        setPassed(true)
+        setRevealed(true)
+        return
+      }
+      if (!attemptActive.current || !choiceRef.current) return
+      attemptActive.current = false
       setRevealed(true)
-      const matched = choice === spec.answerId && event.outcome === spec.expectedOutcome
+      const matched = choiceRef.current === spec.answerId && event.outcome === spec.expectedOutcome
       if (matched) {
         setPassed(true)
-        saveChallenge(spec.id, { choice, passed: true })
+        passedRef.current = true
+        saveChallenge(spec.id, { choice: choiceRef.current, passed: true })
       } else {
-        saveChallenge(spec.id, { choice, passed: false })
+        saveChallenge(spec.id, { choice: choiceRef.current, passed: false })
       }
     })
-  }, [choice, lessonSlug, spec.answerId, spec.expectedOutcome, spec.id])
+  }, [lessonSlug, spec.answerId, spec.expectedOutcome, spec.id])
 
   const pick = (id: string) => {
+    if (passedRef.current) return
     setChoice(id)
     setRevealed(false)
-    setPassed(false)
     saveChallenge(spec.id, { choice: id, passed: false })
   }
 
@@ -75,6 +93,7 @@ export function PredictChallenge({
           className="solid-btn"
           disabled={!choice}
           onClick={() => {
+            attemptActive.current = true
             sendLabCommand(lessonSlug, {
               type: 'prepare-challenge',
               lr: spec.prepare.lr,
