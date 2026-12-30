@@ -32,36 +32,65 @@ type NodeBox = { id: string; x: number; y: number; w: number; h: number; label: 
 function layout(narrow: boolean): { width: number; height: number; nodes: Record<string, NodeBox> } {
   if (narrow) {
     return {
-      width: 340,
-      height: 640,
+      width: 380,
+      height: 860,
       nodes: {
-        x1: { id: 'x1', x: 18, y: 16, w: 92, h: 58, label: 'x1' },
-        w1: { id: 'w1', x: 124, y: 16, w: 92, h: 58, label: 'w1' },
-        x2: { id: 'x2', x: 18, y: 86, w: 92, h: 58, label: 'x2' },
-        w2: { id: 'w2', x: 124, y: 86, w: 92, h: 58, label: 'w2' },
-        b: { id: 'b', x: 230, y: 50, w: 92, h: 58, label: 'b' },
-        z: { id: 'z', x: 96, y: 176, w: 148, h: 62, label: 'z' },
-        a: { id: 'a', x: 96, y: 280, w: 148, h: 62, label: 'a = σ(z)' },
-        y: { id: 'y', x: 18, y: 388, w: 92, h: 58, label: 'y' },
-        L: { id: 'L', x: 96, y: 384, w: 148, h: 62, label: 'L' },
+        x1: { id: 'x1', x: 18, y: 20, w: 108, h: 66, label: 'x1' },
+        w1: { id: 'w1', x: 136, y: 20, w: 108, h: 66, label: 'w1' },
+        x2: { id: 'x2', x: 18, y: 108, w: 108, h: 66, label: 'x2' },
+        w2: { id: 'w2', x: 136, y: 108, w: 108, h: 66, label: 'w2' },
+        b: { id: 'b', x: 254, y: 64, w: 108, h: 66, label: 'b' },
+        z: { id: 'z', x: 90, y: 292, w: 200, h: 72, label: 'z' },
+        a: { id: 'a', x: 90, y: 430, w: 200, h: 72, label: 'a = σ(z)' },
+        y: { id: 'y', x: 18, y: 568, w: 108, h: 66, label: 'y' },
+        L: { id: 'L', x: 168, y: 556, w: 194, h: 72, label: 'L' },
       },
     }
   }
   return {
-    width: 760,
-    height: 292,
+    width: 1168,
+    height: 400,
     nodes: {
-      x1: { id: 'x1', x: 16, y: 24, w: 88, h: 58, label: 'x1' },
-      w1: { id: 'w1', x: 124, y: 24, w: 88, h: 58, label: 'w1' },
-      x2: { id: 'x2', x: 16, y: 108, w: 88, h: 58, label: 'x2' },
-      w2: { id: 'w2', x: 124, y: 108, w: 88, h: 58, label: 'w2' },
-      b: { id: 'b', x: 70, y: 192, w: 88, h: 58, label: 'b' },
-      z: { id: 'z', x: 268, y: 100, w: 120, h: 62, label: 'z' },
-      a: { id: 'a', x: 448, y: 100, w: 120, h: 62, label: 'a = σ(z)' },
-      y: { id: 'y', x: 628, y: 200, w: 88, h: 58, label: 'y' },
-      L: { id: 'L', x: 612, y: 100, w: 120, h: 62, label: 'L' },
+      x1: { id: 'x1', x: 28, y: 32, w: 112, h: 66, label: 'x1' },
+      w1: { id: 'w1', x: 160, y: 32, w: 112, h: 66, label: 'w1' },
+      x2: { id: 'x2', x: 28, y: 150, w: 112, h: 66, label: 'x2' },
+      w2: { id: 'w2', x: 160, y: 150, w: 112, h: 66, label: 'w2' },
+      b: { id: 'b', x: 94, y: 276, w: 112, h: 66, label: 'b' },
+      z: { id: 'z', x: 448, y: 142, w: 140, h: 72, label: 'z' },
+      a: { id: 'a', x: 728, y: 142, w: 140, h: 72, label: 'a = σ(z)' },
+      y: { id: 'y', x: 1028, y: 276, w: 112, h: 66, label: 'y' },
+      L: { id: 'L', x: 1012, y: 142, w: 140, h: 72, label: 'L' },
     },
   }
+}
+
+function edgeLabelPoint(id: string, narrow: boolean) {
+  if (narrow) {
+    const points: Record<string, { x: number; y: number }> = {
+      'x1-z': { x: 72, y: 214 },
+      'w1-z': { x: 190, y: 214 },
+      'x2-z': { x: 72, y: 248 },
+      'w2-z': { x: 190, y: 248 },
+      'b-z': { x: 308, y: 214 },
+      'z-a': { x: 268, y: 396 },
+      'a-L': { x: 268, y: 528 },
+    }
+    return points[id] ?? { x: 190, y: 240 }
+  }
+  const points: Record<string, { x: number; y: number }> = {
+    'x1-z': { x: 360, y: 78 },
+    'w1-z': { x: 360, y: 112 },
+    'x2-z': { x: 360, y: 196 },
+    'w2-z': { x: 360, y: 230 },
+    'b-z': { x: 360, y: 300 },
+    'z-a': { x: 658, y: 122 },
+    'a-L': { x: 940, y: 122 },
+  }
+  return points[id] ?? { x: 342, y: 160 }
+}
+
+function labelCapsuleWidth(text: string) {
+  return Math.max(58, Math.ceil(text.length * 6.5 + 16))
 }
 
 function center(node: NodeBox) {
@@ -315,30 +344,6 @@ export function BackpropLab() {
                 ]
                   .filter(Boolean)
                   .join(' ')
-                const narrowLabel: Record<string, { dx: number; dy: number }> = {
-                  'x1-z': { dx: -42, dy: -6 },
-                  'w1-z': { dx: -8, dy: 12 },
-                  'x2-z': { dx: -42, dy: 8 },
-                  'w2-z': { dx: 44, dy: -4 },
-                  'b-z': { dx: 46, dy: 10 },
-                  'z-a': { dx: 52, dy: 0 },
-                  'a-L': { dx: 52, dy: 0 },
-                  'y-L': { dx: -36, dy: 0 },
-                }
-                const placed = narrow ? narrowLabel[edge.id] : undefined
-                const midX = (center(from).x + center(to).x) / 2 + (placed?.dx ?? 0)
-                const midY = (center(from).y + center(to).y) / 2
-                const labelShift = placed
-                  ? placed.dy
-                  : edge.id === 'x1-z' || edge.id === 'w1-z'
-                    ? -12
-                    : edge.id === 'x2-z' || edge.id === 'w2-z'
-                      ? 14
-                      : edge.id === 'b-z'
-                        ? 16
-                        : edge.id === 'y-L'
-                          ? 12
-                          : -10
                 return (
                   <g key={edge.id}>
                     <path
@@ -348,11 +353,6 @@ export function BackpropLab() {
                       markerEnd={staticFwd ? 'url(#bp-arrow-fwd)' : undefined}
                       markerStart={staticBack ? 'url(#bp-arrow-back)' : undefined}
                     />
-                    {edge.local ? (
-                      <text className="bp-local bp-fade" x={midX} y={midY + labelShift} textAnchor="middle">
-                        {edge.local}
-                      </text>
-                    ) : null}
                   </g>
                 )
               })}
@@ -389,10 +389,29 @@ export function BackpropLab() {
                       {nodeValue(node.id)}
                     </text>
                     {nodeGrad(node.id) ? (
-                      <text className="bp-local bp-fade" x={10} y={50}>
+                      <text className="bp-local bp-fade" x={10} y={52}>
                         {nodeGrad(node.id)}
                       </text>
                     ) : null}
+                  </g>
+                )
+              })}
+              {edges.map((edge) => {
+                if (!edge.local) return null
+                const point = edgeLabelPoint(edge.id, narrow)
+                const width = labelCapsuleWidth(edge.local)
+                return (
+                  <g key={`${edge.id}-label`} className="bp-edge-label bp-fade">
+                    <rect
+                      x={point.x - width / 2}
+                      y={point.y - 11}
+                      width={width}
+                      height={18}
+                      rx="9"
+                    />
+                    <text className="bp-local" x={point.x} y={point.y + 3} textAnchor="middle">
+                      {edge.local}
+                    </text>
                   </g>
                 )
               })}

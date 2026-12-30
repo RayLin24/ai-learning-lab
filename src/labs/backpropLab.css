@@ -108,6 +108,12 @@
   fill: #9a3412;
 }
 
+.bp-edge-label rect {
+  fill: #fffdf8;
+  stroke: #e4ddd0;
+  stroke-width: 1;
+}
+
 .bp-chain-box {
   margin-top: 10px;
   padding: 10px 12px;
