@@ -1,10 +1,39 @@
 import type { Lesson, TrackId } from '../../types.ts'
 import { agentLessons } from './agent.ts'
 import { dlLessons } from './dl.ts'
+import { introLessons } from './intro.ts'
 import { llmLessons } from './llm.ts'
 import { mlLessons } from './ml.ts'
 
-export const lessons: Lesson[] = [...mlLessons, ...dlLessons, ...llmLessons, ...agentLessons]
+const bySlug = new Map(
+  [...introLessons, ...mlLessons, ...dlLessons, ...llmLessons, ...agentLessons].map((lesson) => [lesson.slug, lesson]),
+)
+
+const PATH_ORDER = [
+  'ai-family',
+  'features-labels',
+  'rules-overfit',
+  'knn',
+  'kmeans',
+  'gradient-descent',
+  'activations',
+  'backprop',
+  'convolution',
+  'bpe',
+  'attention',
+  'sampling',
+  'rag',
+  'react-loop',
+  'context-memory',
+]
+
+export const lessons: Lesson[] = PATH_ORDER.map((slug) => {
+  const lesson = bySlug.get(slug)
+  if (!lesson) {
+    throw new Error(`Missing lesson: ${slug}`)
+  }
+  return lesson
+})
 
 export function getLesson(slug: string): Lesson | undefined {
   return lessons.find((lesson) => lesson.slug === slug)

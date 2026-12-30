@@ -3,12 +3,6 @@ import { loadChallenges, saveChallenge } from '../../lib/challenges.ts'
 import { sendLabCommand, subscribeLabStatus, type LabOutcome } from '../../lib/labBridge.ts'
 import type { PredictChallengeSpec } from '../../types.ts'
 
-const OUTCOME_LABEL: Record<Exclude<LabOutcome, 'idle' | 'running'>, string> = {
-  settled: '平稳到底',
-  oscillate: '来回震荡',
-  escaped: '冲出山谷',
-}
-
 export function PredictChallenge({
   lessonSlug,
   spec,
@@ -63,8 +57,7 @@ export function PredictChallenge({
     saveChallenge(spec.id, { choice: id, passed: false })
   }
 
-  const observedLabel =
-    observed === 'settled' || observed === 'oscillate' || observed === 'escaped' ? OUTCOME_LABEL[observed] : null
+  const observedLabel = spec.outcomeLabels[observed] ?? null
 
   return (
     <section className={`block teach-challenge ${passed ? 'passed' : ''}`} id="challenge">
@@ -96,8 +89,7 @@ export function PredictChallenge({
             attemptActive.current = true
             sendLabCommand(lessonSlug, {
               type: 'prepare-challenge',
-              lr: spec.prepare.lr,
-              momentum: spec.prepare.momentum,
+              prepare: spec.prepare,
             })
             document.getElementById('lab')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
           }}

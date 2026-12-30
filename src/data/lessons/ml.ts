@@ -61,6 +61,11 @@ export const mlLessons: Lesson[] = [
         verifyHint: '先选出预测，再点下面的按钮。实验台会自动设好参数；然后请你亲手点播放或下一步来验证。',
         prepareLabel: '按挑战设好参数，去实验台验证',
         expectedOutcome: 'escaped',
+        outcomeLabels: {
+          settled: '平稳到底',
+          oscillate: '来回震荡',
+          escaped: '冲出山谷',
+        },
         prepare: { lr: 0.9, momentum: 0 },
       },
     },
@@ -129,6 +134,59 @@ for step in range(25):
       '决策边界就是平面上“投票结果刚好翻转”的那些位置。把整张平面涂上颜色，你能直观看到分类器如何划分空间。',
     ],
     mentalModel: '站在地图上问周围最近的 K 户人家挂的是什么旗。旗多的那一类，就是你的预测。',
+    teach: {
+      storyTitle: '先看一座小村子',
+      storyPanels: [
+        { id: 'village', caption: '地图上住着两拨人家：左边多挂青绿旗，右边多挂朱红旗。' },
+        { id: 'newcomer', caption: '新住户搬来了，还没决定挂哪一种旗。' },
+        { id: 'ask', caption: '它去问最近的 K 户邻居：你们挂的是什么旗？' },
+        { id: 'vote', caption: '哪一种旗更多，新住户就跟哪一类。本课要亲手拖动新住户，看投票如何改写边界。' },
+      ],
+      analogyTitle: '生活类比 · 问邻居挂什么旗',
+      scrollyTitle: '分步看懂近邻投票',
+      scrollySteps: [
+        {
+          id: 'store',
+          title: '训练几乎只是把样本存下来',
+          body: 'KNN 是懒惰学习：平时记住每户人家的位置和旗色，预测时才开始计算。',
+        },
+        {
+          id: 'distance',
+          title: '先量距离，再找出最近的 K 户',
+          body: '欧氏距离看直线，曼哈顿距离看沿街走的折线。度量一换，谁算近邻也可能换。',
+        },
+        {
+          id: 'vote',
+          title: '少数服从多数',
+          body: '最近 K 户里哪种旗更多，新住户就被判成哪一类。平票时本实验按约定偏向 B 类。',
+        },
+        {
+          id: 'k',
+          title: 'K 太小会跟着噪声跑',
+          body: 'K=1 时边界贴着每一户人家，容易过拟合；K 变大后投票更平滑，细碎结构也可能被抹掉。',
+        },
+      ],
+      pitfall: 'K 不是越大越好。太大时，远处另一类的人家也会挤进投票，局部边界会被抹平。',
+      challenge: {
+        id: 'knn-predict-query',
+        prompt: '先猜后看：新住户站在地图正中、K=3、用欧氏距离时，它会被分到哪一类？',
+        options: [
+          { id: 'class-a', label: 'A 类 · 青绿旗' },
+          { id: 'class-b', label: 'B 类 · 朱红旗' },
+          { id: 'tie', label: '无法判断，因为没有邻居' },
+        ],
+        answerId: 'class-b',
+        explanation: '默认样本里，地图中心最近的 3 户是 1 户青绿旗、2 户朱红旗，多数表决为 B 类。',
+        verifyHint: '先选出预测，再点下面的按钮。实验台会把查询点放回中心并设 K=3，请你看邻居连线和投票结果。',
+        prepareLabel: '按挑战放好新住户，去看投票',
+        expectedOutcome: 'class-b',
+        outcomeLabels: {
+          'class-a': 'A 类 · 青绿旗',
+          'class-b': 'B 类 · 朱红旗',
+        },
+        prepare: { k: 3, metric: 'euclidean', qx: 0.5, qy: 0.52 },
+      },
+    },
     formula: 'ŷ = mode{ y_i | i ∈ N_K(x) }    d₂=√Σ(Δ)²    d₁=Σ|Δ|',
     python: `import numpy as np
 
@@ -193,6 +251,59 @@ print("邻居下标", neighbors, "距离", dist.round(3))
       'K-Means 假设簇大致是凸的、大小相近。像圆环这种结构，它往往切不好——这不是实现 bug，而是算法假设本身的限制。',
     ],
     mentalModel: '操场上放 K 面旗。同学们跑向最近的旗，然后每面旗移到自己队伍的中心。重复几次，队伍就稳定了。',
+    teach: {
+      storyTitle: '先看一场操场分组',
+      storyPanels: [
+        { id: 'flags', caption: '体育老师在操场上插下 K 面旗，位置一开始可以是随意的。' },
+        { id: 'run', caption: '哨声一响，每位同学跑向离自己最近的那面旗。' },
+        { id: 'move', caption: '每面旗再被挪到自己队伍的中心。队伍形状立刻变了。' },
+        { id: 'repeat', caption: '跑旗、移旗，重复几次后几乎不再变化。本课要亲手播放这两步，并试试圆环同学会怎样被切开。' },
+      ],
+      analogyTitle: '生活类比 · 操场上的 K 面旗',
+      scrollyTitle: '分步看懂聚类迭代',
+      scrollySteps: [
+        {
+          id: 'init',
+          title: '先放下 K 面旗',
+          body: 'K 是你事先指定的队伍数。初始旗的位置不同，最后分出来的队伍也可能不同。',
+        },
+        {
+          id: 'assign',
+          title: '同学跑向最近的旗',
+          body: '每个样本被分给当前最近的中心。这一步叫分配。',
+        },
+        {
+          id: 'update',
+          title: '旗移到队伍中心',
+          body: '每个中心改成自己簇里所有点的平均位置。这就是名字里 Means 的来源。',
+        },
+        {
+          id: 'rings',
+          title: '圆环队伍常常分不好',
+          body: 'K-Means 按到中心的距离切块，适合团状队伍。内外两圈的圆环，往往会被按角度切开，而不是分成内圈和外圈。',
+        },
+      ],
+      pitfall: '圆环数据上看到内外圈被切开，通常不是程序坏了，而是算法假设更适合团状簇。',
+      challenge: {
+        id: 'kmeans-predict-rings',
+        prompt: '先猜后看：圆环数据、K=2 时，K-Means 更可能怎样分组？',
+        options: [
+          { id: 'inout', label: '分成内圈和外圈' },
+          { id: 'angle', label: '按角度切成两块，内外圈被拆开' },
+          { id: 'single', label: '所有同学站成一队' },
+        ],
+        answerId: 'angle',
+        explanation: 'K-Means 用到中心的距离划分平面，圆环这种非凸结构通常会被按角度切开。',
+        verifyHint: '先选出预测，再点下面的按钮。实验台会换成圆环数据并设 K=2，请你播放到收敛后观察分组。',
+        prepareLabel: '按挑战换成圆环数据',
+        expectedOutcome: 'angle',
+        outcomeLabels: {
+          inout: '分成了内圈和外圈',
+          angle: '按角度切开，内外圈被拆开',
+        },
+        prepare: { preset: 'rings', k: 2 },
+      },
+    },
     formula: 'assign: c_i = argmin_j ||x_i − μ_j||²    update: μ_j = mean{ x_i | c_i = j }',
     python: `import numpy as np
 
