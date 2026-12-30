@@ -18,6 +18,39 @@ export interface QuizQuestion {
   explanation: string
 }
 
+export interface StoryPanel {
+  id: string
+  caption: string
+}
+
+export interface ScrollyStep {
+  id: string
+  title: string
+  body: string
+}
+
+export interface PredictChallengeSpec {
+  id: string
+  prompt: string
+  options: { id: string; label: string }[]
+  answerId: string
+  explanation: string
+  verifyHint: string
+  prepareLabel: string
+  expectedOutcome: 'settled' | 'oscillate' | 'escaped'
+  prepare: { lr: number; momentum: number }
+}
+
+export interface LessonTeach {
+  storyTitle: string
+  storyPanels: StoryPanel[]
+  analogyTitle: string
+  scrollyTitle: string
+  scrollySteps: ScrollyStep[]
+  pitfall: string
+  challenge: PredictChallengeSpec
+}
+
 export interface Lesson {
   slug: string
   trackId: TrackId
@@ -32,4 +65,5 @@ export interface Lesson {
   python: string
   pythonNotes: string[]
   quiz: QuizQuestion[]
+  teach?: LessonTeach
 }

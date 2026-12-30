@@ -1,10 +1,63 @@
 import { Link, useParams } from 'react-router-dom'
 import { CodeBlock } from '../components/CodeBlock.tsx'
 import { Quiz } from '../components/Quiz.tsx'
+import {
+  AdvancedDrawer,
+  AnalogyBox,
+  LessonStepper,
+  PitfallTip,
+  PredictChallenge,
+  ScrollySteps,
+  StoryIntro,
+} from '../components/teach/index.ts'
+import { GdAnalogyArt, GdScrollyVisual, GdStoryPanel } from '../components/teach/GdVisuals.tsx'
 import { getLesson, neighborLessons } from '../data/lessons/index.ts'
 import { getTrack } from '../data/tracks.ts'
 import { useProgress } from '../hooks/useProgress.ts'
 import { labRegistry } from '../labs/index.ts'
+import type { Lesson } from '../types.ts'
+
+function LessonFooterNav({
+  lesson,
+  prev,
+  next,
+  isLearned,
+  toggle,
+}: {
+  lesson: Lesson
+  prev?: Lesson
+  next?: Lesson
+  isLearned: boolean
+  toggle: (slug: string) => void
+}) {
+  return (
+    <section className="block lesson-nav">
+      <div className="btn-row">
+        {prev ? (
+          <Link className="ghost-btn" to={`/lesson/${prev.slug}`}>
+            上一课 · {prev.title}
+          </Link>
+        ) : (
+          <Link className="ghost-btn" to="/roadmap">
+            返回路线
+          </Link>
+        )}
+        {next ? (
+          <Link className="ghost-btn" to={`/lesson/${next.slug}`}>
+            下一课 · {next.title}
+          </Link>
+        ) : (
+          <Link className="ghost-btn" to="/">
+            回到首页
+          </Link>
+        )}
+      </div>
+      <button type="button" className="solid-btn" onClick={() => toggle(lesson.slug)}>
+        {isLearned ? '取消已学标记' : '标记为已学'}
+      </button>
+    </section>
+  )
+}
 
 export function LessonPage() {
   const { slug = '' } = useParams()
@@ -24,6 +77,7 @@ export function LessonPage() {
   const Lab = labRegistry[lesson.slug]
   const { prev, next } = neighborLessons(lesson.slug)
   const isLearned = learned(lesson.slug)
+  const teach = lesson.teach
 
   return (
     <main className="page lesson-layout">
@@ -39,63 +93,98 @@ export function LessonPage() {
         </div>
       </section>
 
-      <section className="block">
-        <h2>大白话直觉</h2>
-        <div className="prose">
-          {lesson.intuition.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-        </div>
-        <p className="model">{lesson.mentalModel}</p>
-        {lesson.formula ? <p className="formula">{lesson.formula}</p> : null}
-      </section>
+      {teach ? (
+        <>
+          <LessonStepper
+            items={[
+              { id: 'story', label: '故事' },
+              { id: 'intuition', label: '直觉' },
+              { id: 'steps', label: '分步' },
+              { id: 'lab', label: '实验' },
+              { id: 'advanced', label: '进阶' },
+              { id: 'quiz', label: '小测' },
+            ]}
+          />
 
-      <section className="block">
-        <h2>交互实验台</h2>
-        <p className="hint">所有计算都在浏览器本地完成。先点播放或下一步，再尝试改参数。</p>
-        {Lab ? <Lab /> : <p className="warn">实验台尚未注册。</p>}
-      </section>
+          <StoryIntro
+            title={teach.storyTitle}
+            panels={teach.storyPanels}
+            renderPanel={(panel) => <GdStoryPanel panel={panel} />}
+          />
 
-      <section className="block">
-        <h2>极简 Python 代码工坊</h2>
-        <CodeBlock code={lesson.python} />
-        <ul className="notes">
-          {lesson.pythonNotes.map((note) => (
-            <li key={note}>{note}</li>
-          ))}
-        </ul>
-      </section>
+          <section className="block">
+            <h2>大白话直觉</h2>
+            <AnalogyBox title={teach.analogyTitle} text={lesson.mentalModel} illustration={<GdAnalogyArt />} />
+            <div className="prose">
+              {lesson.intuition.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
+          </section>
 
-      <section className="block">
+          <ScrollySteps
+            title={teach.scrollyTitle}
+            steps={teach.scrollySteps}
+            renderVisual={(step) => <GdScrollyVisual step={step} />}
+          />
+
+          <PredictChallenge lessonSlug={lesson.slug} spec={teach.challenge} />
+
+          <section className="block" id="lab">
+            <h2>交互实验台</h2>
+            <p className="hint">所有计算都在浏览器本地完成。先点播放或下一步，再尝试改参数。</p>
+            {Lab ? <Lab /> : <p className="warn">实验台尚未注册。</p>}
+            <PitfallTip>{teach.pitfall}</PitfallTip>
+          </section>
+
+          <AdvancedDrawer>
+            {lesson.formula ? <p className="formula">{lesson.formula}</p> : null}
+            <h2>极简 Python 代码工坊</h2>
+            <CodeBlock code={lesson.python} />
+            <ul className="notes">
+              {lesson.pythonNotes.map((note) => (
+                <li key={note}>{note}</li>
+              ))}
+            </ul>
+          </AdvancedDrawer>
+        </>
+      ) : (
+        <>
+          <section className="block">
+            <h2>大白话直觉</h2>
+            <div className="prose">
+              {lesson.intuition.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
+            <p className="model">{lesson.mentalModel}</p>
+            {lesson.formula ? <p className="formula">{lesson.formula}</p> : null}
+          </section>
+
+          <section className="block">
+            <h2>交互实验台</h2>
+            <p className="hint">所有计算都在浏览器本地完成。先点播放或下一步，再尝试改参数。</p>
+            {Lab ? <Lab /> : <p className="warn">实验台尚未注册。</p>}
+          </section>
+
+          <section className="block">
+            <h2>极简 Python 代码工坊</h2>
+            <CodeBlock code={lesson.python} />
+            <ul className="notes">
+              {lesson.pythonNotes.map((note) => (
+                <li key={note}>{note}</li>
+              ))}
+            </ul>
+          </section>
+        </>
+      )}
+
+      <section className="block" id={teach ? 'quiz' : undefined}>
         <h2>随堂小测</h2>
         <Quiz questions={lesson.quiz} />
       </section>
 
-      <section className="block lesson-nav">
-        <div className="btn-row">
-          {prev ? (
-            <Link className="ghost-btn" to={`/lesson/${prev.slug}`}>
-              上一课 · {prev.title}
-            </Link>
-          ) : (
-            <Link className="ghost-btn" to="/roadmap">
-              返回路线
-            </Link>
-          )}
-          {next ? (
-            <Link className="ghost-btn" to={`/lesson/${next.slug}`}>
-              下一课 · {next.title}
-            </Link>
-          ) : (
-            <Link className="ghost-btn" to="/">
-              回到首页
-            </Link>
-          )}
-        </div>
-        <button type="button" className="solid-btn" onClick={() => toggle(lesson.slug)}>
-          {isLearned ? '取消已学标记' : '标记为已学'}
-        </button>
-      </section>
+      <LessonFooterNav lesson={lesson} prev={prev} next={next} isLearned={isLearned} toggle={toggle} />
     </main>
   )
 }
