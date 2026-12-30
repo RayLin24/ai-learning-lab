@@ -12,6 +12,16 @@
   backdrop-filter: blur(8px);
 }
 
+.lesson-layout #story,
+.lesson-layout #intuition,
+.lesson-layout #steps,
+.lesson-layout #challenge,
+.lesson-layout #lab,
+.lesson-layout #advanced,
+.lesson-layout #quiz {
+  scroll-margin-top: 132px;
+}
+
 .teach-stepper a {
   border: 1px solid var(--line-strong);
   background: var(--surface);
@@ -264,7 +274,18 @@
 
 @media (max-width: 960px) {
   .teach-stepper {
-    top: 108px;
+    position: static;
+    top: auto;
+  }
+
+  .lesson-layout #story,
+  .lesson-layout #intuition,
+  .lesson-layout #steps,
+  .lesson-layout #challenge,
+  .lesson-layout #lab,
+  .lesson-layout #advanced,
+  .lesson-layout #quiz {
+    scroll-margin-top: 16px;
   }
 
   .teach-analogy,
