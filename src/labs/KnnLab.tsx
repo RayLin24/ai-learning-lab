@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { LabChrome, Metric, PlayButtons, SliderField } from '../components/LabChrome.tsx'
 import { useCanvasSize } from '../hooks/useCanvas.ts'
 import { usePlayLoop } from '../hooks/usePlayLoop.ts'
+import { paintLabFrame } from '../lib/labCanvas.ts'
+import { asNumber, asString, publishLabStatus, subscribeLabCommand } from '../lib/labBridge.ts'
 import { fmt } from '../lib/math.ts'
 
 type Label = 0 | 1
@@ -9,6 +11,7 @@ type Point = { x: number; y: number; label: Label }
 type MetricName = 'euclidean' | 'manhattan'
 type Tool = 'a' | 'b' | 'query' | 'erase'
 
+const SLUG = 'knn'
 const SEED: Point[] = [
   { x: 0.22, y: 0.28, label: 0 },
   { x: 0.3, y: 0.2, label: 0 },
@@ -37,6 +40,30 @@ function predict(points: Point[], query: { x: number; y: number }, k: number, me
   return { ranked, label }
 }
 
+function drawHouse(ctx: CanvasRenderingContext2D, x: number, y: number, color: string) {
+  ctx.fillStyle = color
+  ctx.fillRect(x - 7, y - 4, 14, 12)
+  ctx.beginPath()
+  ctx.moveTo(x - 9, y - 4)
+  ctx.lineTo(x, y - 14)
+  ctx.lineTo(x + 9, y - 4)
+  ctx.closePath()
+  ctx.fill()
+  ctx.strokeStyle = '#7c4a12'
+  ctx.lineWidth = 1.5
+  ctx.beginPath()
+  ctx.moveTo(x + 7, y - 2)
+  ctx.lineTo(x + 7, y - 16)
+  ctx.stroke()
+  ctx.fillStyle = color
+  ctx.beginPath()
+  ctx.moveTo(x + 7, y - 16)
+  ctx.lineTo(x + 16, y - 12)
+  ctx.lineTo(x + 7, y - 8)
+  ctx.closePath()
+  ctx.fill()
+}
+
 export function KnnLab() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const { wrapRef, size } = useCanvasSize(canvasRef)
@@ -48,48 +75,57 @@ export function KnnLab() {
   const [playing, setPlaying] = useState(false)
   const dragQuery = useRef(false)
   const tRef = useRef(0)
+  const [challengeTick, setChallengeTick] = useState(0)
 
   const result = useMemo(() => predict(points, query, k, metric), [points, query, k, metric])
-
-  useEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas) return
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
-    const { width, height } = size
-    ctx.clearRect(0, 0, width, height)
+  const boundary = useMemo(() => {
     const cols = 56
     const rows = 40
+    const labels: Label[] = []
     for (let r = 0; r < rows; r += 1) {
       for (let c = 0; c < cols; c += 1) {
         const x = (c + 0.5) / cols
         const y = (r + 0.5) / rows
-        const label = points.length ? predict(points, { x, y }, k, metric).label : 0
-        ctx.fillStyle = label === 0 ? 'rgba(15,118,110,0.18)' : 'rgba(190,18,60,0.16)'
-        ctx.fillRect((c / cols) * width, (r / rows) * height, width / cols + 0.5, height / rows + 0.5)
+        labels.push(points.length ? predict(points, { x, y }, k, metric).label : 0)
       }
     }
-    result.ranked.forEach((item) => {
-      ctx.strokeStyle = 'rgba(28,25,23,0.45)'
-      ctx.beginPath()
-      ctx.moveTo(query.x * width, query.y * height)
-      ctx.lineTo(item.point.x * width, item.point.y * height)
-      ctx.stroke()
-    })
-    points.forEach((point) => {
-      ctx.beginPath()
-      ctx.fillStyle = point.label === 0 ? '#0f766e' : '#be123c'
-      ctx.arc(point.x * width, point.y * height, 6, 0, Math.PI * 2)
-      ctx.fill()
-    })
-    ctx.beginPath()
-    ctx.fillStyle = '#1c1917'
-    ctx.arc(query.x * width, query.y * height, 8, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.strokeStyle = '#fff'
-    ctx.lineWidth = 2
-    ctx.stroke()
-  }, [k, metric, points, query, result.ranked, size])
+    return { cols, rows, labels }
+  }, [k, metric, points])
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    paintLabFrame(
+      canvas,
+      size,
+      (px, py, pixelWidth, pixelHeight) => {
+        const col = Math.min(boundary.cols - 1, Math.floor((px / pixelWidth) * boundary.cols))
+        const row = Math.min(boundary.rows - 1, Math.floor((py / pixelHeight) * boundary.rows))
+        const label = boundary.labels[row * boundary.cols + col] ?? 0
+        return label === 0 ? [214, 232, 226, 255] : [244, 214, 220, 255]
+      },
+      (ctx, width, height) => {
+        result.ranked.forEach((item) => {
+          ctx.strokeStyle = 'rgba(28,25,23,0.55)'
+          ctx.lineWidth = 1.6
+          ctx.beginPath()
+          ctx.moveTo(query.x * width, query.y * height)
+          ctx.lineTo(item.point.x * width, item.point.y * height)
+          ctx.stroke()
+        })
+        points.forEach((point) => {
+          drawHouse(ctx, point.x * width, point.y * height, point.label === 0 ? '#0f766e' : '#be123c')
+        })
+        ctx.beginPath()
+        ctx.fillStyle = '#1c1917'
+        ctx.arc(query.x * width, query.y * height, 8, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.strokeStyle = '#fff'
+        ctx.lineWidth = 2
+        ctx.stroke()
+      },
+    )
+  }, [boundary, points, query, result.ranked, size])
 
   const locate = (event: PointerEvent<HTMLCanvasElement>) => {
     const rect = event.currentTarget.getBoundingClientRect()
@@ -106,6 +142,44 @@ export function KnnLab() {
       y: 0.5 + 0.22 * Math.sin(tRef.current * 1.3),
     })
   }, 80)
+
+  useEffect(() => {
+    return subscribeLabCommand(SLUG, (command) => {
+      if (command.type === 'prepare-challenge') {
+        setPlaying(false)
+        setPoints(SEED)
+        setK(asNumber(command.prepare.k, 3))
+        setMetric(asString(command.prepare.metric, 'euclidean') === 'manhattan' ? 'manhattan' : 'euclidean')
+        setQuery({ x: asNumber(command.prepare.qx, 0.5), y: asNumber(command.prepare.qy, 0.52) })
+        setChallengeTick((value) => value + 1)
+      }
+      if (command.type === 'play') setPlaying(true)
+      if (command.type === 'reset') {
+        setPlaying(false)
+        setPoints(SEED)
+        setQuery({ x: 0.5, y: 0.52 })
+        setK(3)
+        setMetric('euclidean')
+        setChallengeTick(0)
+      }
+    })
+  }, [])
+
+  useEffect(() => {
+    const outcome = !points.length ? 'idle' : result.label === 0 ? 'class-a' : 'class-b'
+    const atChallenge =
+      challengeTick > 0 &&
+      k === 3 &&
+      metric === 'euclidean' &&
+      Math.abs(query.x - 0.5) < 0.001 &&
+      Math.abs(query.y - 0.52) < 0.001
+    publishLabStatus({
+      slug: SLUG,
+      outcome,
+      status: points.length ? `投票结果 ${outcome}` : '没有样本',
+      terminal: atChallenge && Boolean(points.length),
+    })
+  }, [challengeTick, k, metric, points.length, query.x, query.y, result.label])
 
   return (
     <LabChrome
@@ -124,6 +198,7 @@ export function KnnLab() {
               setQuery({ x: 0.5, y: 0.52 })
               setK(3)
               setMetric('euclidean')
+              setChallengeTick(0)
             }}
           />
           <button type="button" className={`chip ${tool === 'a' ? 'active' : ''}`} onClick={() => setTool('a')}>
@@ -133,7 +208,7 @@ export function KnnLab() {
             添加 B 类
           </button>
           <button type="button" className={`chip ${tool === 'query' ? 'active' : ''}`} onClick={() => setTool('query')}>
-            移动查询点
+            移动新住户
           </button>
           <button type="button" className={`chip ${tool === 'erase' ? 'active' : ''}`} onClick={() => setTool('erase')}>
             清除点
@@ -148,6 +223,7 @@ export function KnnLab() {
           <div className="canvas-wrap" ref={wrapRef}>
             <canvas
               ref={canvasRef}
+              aria-label="挂旗小屋与邻居投票地图"
               onPointerDown={(event) => {
                 const pos = locate(event)
                 if (tool === 'query') {
@@ -193,7 +269,7 @@ export function KnnLab() {
               </button>
             </div>
           </div>
-          <p className="hint">底色是决策边界。黑点是查询点，连线指向当前 K 个最近邻。拖动查询点可立刻看到投票变化。</p>
+          <p className="hint">小屋上的旗是类别。黑点是新住户。线连着它问到的那几户。拖动黑点，颜色会跟着变。</p>
         </>
       }
     />

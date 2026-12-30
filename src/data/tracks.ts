@@ -2,6 +2,15 @@ import type { Track, TrackId } from '../types.ts'
 
 export const tracks: Track[] = [
   {
+    id: 'intro',
+    order: 0,
+    title: '零基础前置',
+    english: 'Foundations',
+    subtitle: '先看套娃、水果和死背题。会调参数的课在后面。',
+    accent: '#0f766e',
+    wash: '#e7f4f2',
+  },
+  {
     id: 'ml',
     order: 1,
     title: '机器学习基础',

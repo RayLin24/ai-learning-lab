@@ -10,6 +10,8 @@ const { lessons } = await load('src/data/lessons/index.ts');
 const { tracks } = await load('src/data/tracks.ts');
 const original = ['gradient-descent', 'knn', 'kmeans', 'backprop', 'convolution', 'activations',
   'bpe', 'attention', 'sampling', 'react-loop', 'rag', 'context-memory'];
+const added = ['ai-family', 'features-labels', 'rules-overfit'];
+const expected = [...original, ...added];
 
 function walk(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
@@ -30,7 +32,10 @@ const checks = {
       l.mentalModel && l.python && l.pythonNotes.length && l.quiz.length >= 3);
     assert.equal(complete.length, lessons.length, '存在不完整或未注册实验台的课程');
     for (const slug of original) assert(lessons.some((l) => l.slug === slug), '已发布课程缺失: ' + slug);
-    console.log('core:', complete.length + '/' + lessons.length, 'complete lessons;', original.length, 'original slugs retained');
+    for (const slug of added) assert(lessons.some((l) => l.slug === slug), '新增前置课缺失: ' + slug);
+    assert.equal(lessons.length, expected.length, '课程总数应为 ' + expected.length);
+    console.log('core:', complete.length + '/' + lessons.length, 'complete lessons;', original.length,
+      'original slugs retained;', added.length, 'beginner lessons present');
   },
   course() {
     const ids = new Set();
@@ -52,11 +57,18 @@ const checks = {
       'import ast,json,sys\nfor slug,code in json.load(sys.stdin):\n ast.parse(code,filename=slug)'],
       { input: JSON.stringify(lessons.map((l) => [l.slug, l.python])), encoding: 'utf8' });
     assert.equal(py.status, 0, py.stderr || String(py.error));
+    for (const slug of [...added, 'knn', 'kmeans', 'gradient-descent']) {
+      const lesson = lessons.find((item) => item.slug === slug);
+      assert(lesson?.teach?.storyPanels?.length && lesson.teach.scrollySteps?.length && lesson.teach.challenge,
+        '缺少通用教学组件数据: ' + slug);
+    }
     console.log('course:', tracks.length, 'tracks,', lessons.length, 'lessons,', ids.size,
       'valid quiz questions,', lessons.length, 'Python examples parsed');
   },
   labs() {
     assert.deepEqual(labs.map((l) => l.slug).sort(), lessons.map((l) => l.slug).sort(), '课程与实验注册表不一致');
+    assert.equal(labs.length, expected.length, '注册实验数应为 ' + expected.length);
+    for (const slug of expected) assert(labs.some((l) => l.slug === slug), '实验未注册: ' + slug);
     for (const l of labs) {
       const m = registry.match(new RegExp('import \\{ ' + l.component + " \\} from './(\\w+\\.tsx)'"));
       assert(m, '缺少实验导入: ' + l.component);

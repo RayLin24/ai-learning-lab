@@ -249,8 +249,8 @@ export function GradientDescentLab() {
       if (command.type === 'prepare-challenge') {
         setKind(DEFAULT_KIND)
         setStart(DEFAULT_START)
-        setLr(command.lr)
-        setMomentum(command.momentum)
+        setLr(typeof command.prepare.lr === 'number' ? command.prepare.lr : 0.9)
+        setMomentum(typeof command.prepare.momentum === 'number' ? command.prepare.momentum : 0)
         setPlaying(false)
         setPos(DEFAULT_START)
         setDrawPos(DEFAULT_START)

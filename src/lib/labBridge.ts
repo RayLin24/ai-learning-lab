@@ -1,17 +1,19 @@
-export type LabOutcome = 'idle' | 'running' | 'settled' | 'oscillate' | 'escaped'
+import type { ChallengePrepare } from '../types.ts'
+
+export type LabOutcome = string
 
 export type LabStatusEvent = {
   slug: string
   outcome: LabOutcome
-  lr: number
-  momentum: number
-  steps: number
   status: string
   terminal: boolean
+  lr?: number
+  momentum?: number
+  steps?: number
 }
 
 export type LabCommand =
-  | { type: 'prepare-challenge'; lr: number; momentum: number }
+  | { type: 'prepare-challenge'; prepare: ChallengePrepare }
   | { type: 'play' }
   | { type: 'reset' }
 
@@ -51,4 +53,12 @@ export function subscribeLabCommand(slug: string, handler: CommandHandler): () =
   return () => {
     listeners.delete(handler)
   }
+}
+
+export function asNumber(value: string | number | boolean | undefined, fallback: number): number {
+  return typeof value === 'number' && Number.isFinite(value) ? value : fallback
+}
+
+export function asString(value: string | number | boolean | undefined, fallback: string): string {
+  return typeof value === 'string' ? value : fallback
 }

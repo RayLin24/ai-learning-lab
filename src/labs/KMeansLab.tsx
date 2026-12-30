@@ -1,13 +1,16 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { LabChrome, Metric, PlayButtons, SliderField } from '../components/LabChrome.tsx'
 import { useCanvasSize } from '../hooks/useCanvas.ts'
 import { usePlayLoop } from '../hooks/usePlayLoop.ts'
+import { paintLabFrame } from '../lib/labCanvas.ts'
+import { asNumber, asString, publishLabStatus, subscribeLabCommand } from '../lib/labBridge.ts'
 import { fmt, mulberry32 } from '../lib/math.ts'
 
 type Point = { x: number; y: number }
 type Preset = 'blobs' | 'scattered' | 'rings'
 type Phase = 'init' | 'assign' | 'update' | 'done'
 
+const SLUG = 'kmeans'
 const COLORS = ['#0f766e', '#be123c', '#4338ca', '#b45309', '#0369a1', '#3f6212']
 
 function makeData(preset: Preset): Point[] {
@@ -85,6 +88,40 @@ function inertia(points: Point[], labels: number[], centers: Point[]) {
   }, 0)
 }
 
+function ringsOutcome(labels: number[]): 'inout' | 'angle' {
+  if (labels.length < 100 || labels[0] < 0) return 'angle'
+  const inner = labels.slice(0, 50)
+  const outer = labels.slice(50)
+  const inner0 = inner.filter((label) => label === 0).length / 50
+  const outer0 = outer.filter((label) => label === 0).length / 50
+  const separated = (inner0 > 0.8 && outer0 < 0.2) || (inner0 < 0.2 && outer0 > 0.8)
+  return separated ? 'inout' : 'angle'
+}
+
+function drawFlag(ctx: CanvasRenderingContext2D, x: number, y: number, color: string) {
+  ctx.strokeStyle = '#1c1917'
+  ctx.lineWidth = 2
+  ctx.beginPath()
+  ctx.moveTo(x, y + 12)
+  ctx.lineTo(x, y - 16)
+  ctx.stroke()
+  ctx.fillStyle = color
+  ctx.beginPath()
+  ctx.moveTo(x, y - 16)
+  ctx.lineTo(x + 16, y - 10)
+  ctx.lineTo(x, y - 4)
+  ctx.closePath()
+  ctx.fill()
+}
+
+function drawStudent(ctx: CanvasRenderingContext2D, x: number, y: number, color: string) {
+  ctx.fillStyle = color
+  ctx.beginPath()
+  ctx.arc(x, y - 5, 3.2, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillRect(x - 3, y - 1, 6, 8)
+}
+
 export function KMeansLab() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const { wrapRef, size } = useCanvasSize(canvasRef)
@@ -98,6 +135,8 @@ export function KMeansLab() {
   const [playing, setPlaying] = useState(false)
   const [iter, setIter] = useState(0)
   const history = useRef<Array<{ centers: Point[]; labels: number[]; phase: Phase; iter: number }>>([])
+  const dragIndex = useRef<number | null>(null)
+  const challengeArmed = useRef(false)
 
   const reset = (nextPreset = preset, nextK = k, nextSeed = seed) => {
     const data = makeData(nextPreset)
@@ -157,33 +196,60 @@ export function KMeansLab() {
   usePlayLoop(playing && phase !== 'done', step, 420)
 
   useEffect(() => {
+    return subscribeLabCommand(SLUG, (command) => {
+      if (command.type === 'prepare-challenge') {
+        const nextPreset = asString(command.prepare.preset, 'rings') === 'blobs' ? 'blobs' : asString(command.prepare.preset, 'rings') === 'scattered' ? 'scattered' : 'rings'
+        const nextK = asNumber(command.prepare.k, 2)
+        challengeArmed.current = true
+        reset(nextPreset, nextK, seed)
+      }
+      if (command.type === 'play') setPlaying(true)
+      if (command.type === 'reset') {
+        challengeArmed.current = false
+        reset()
+      }
+    })
+  }, [seed])
+
+  useEffect(() => {
+    const outcome = preset === 'rings' && phase === 'done' ? ringsOutcome(labels) : 'idle'
+    publishLabStatus({
+      slug: SLUG,
+      outcome,
+      status: phase === 'done' ? `收敛结果 ${outcome}` : '尚未收敛',
+      terminal: Boolean(challengeArmed.current && preset === 'rings' && k === 2 && phase === 'done'),
+    })
+  }, [k, labels, phase, preset])
+
+  useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
-    const { width, height } = size
-    ctx.fillStyle = '#fff'
-    ctx.fillRect(0, 0, width, height)
-    points.forEach((point, index) => {
-      const label = labels[index]
-      ctx.fillStyle = label < 0 ? '#a8a29e' : COLORS[label % COLORS.length]
-      ctx.beginPath()
-      ctx.arc(point.x * width, point.y * height, 4.5, 0, Math.PI * 2)
-      ctx.fill()
-    })
-    centers.forEach((center, index) => {
-      ctx.fillStyle = COLORS[index % COLORS.length]
-      ctx.strokeStyle = '#1c1917'
-      ctx.lineWidth = 2
-      ctx.beginPath()
-      ctx.rect(center.x * width - 7, center.y * height - 7, 14, 14)
-      ctx.fill()
-      ctx.stroke()
-    })
+    paintLabFrame(
+      canvas,
+      size,
+      () => [255, 253, 248, 255],
+      (ctx, width, height) => {
+        points.forEach((point, index) => {
+          const label = labels[index]
+          drawStudent(ctx, point.x * width, point.y * height, label < 0 ? '#a8a29e' : COLORS[label % COLORS.length])
+        })
+        centers.forEach((center, index) => {
+          drawFlag(ctx, center.x * width, center.y * height, COLORS[index % COLORS.length])
+        })
+      },
+    )
   }, [centers, labels, points, size])
 
+  const locate = (event: PointerEvent<HTMLCanvasElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect()
+    return {
+      x: Math.min(0.98, Math.max(0.02, (event.clientX - rect.left) / rect.width)),
+      y: Math.min(0.98, Math.max(0.02, (event.clientY - rect.top) / rect.height)),
+    }
+  }
+
   const phaseText =
-    phase === 'init' ? '已初始化中心，下一步分配样本' : phase === 'assign' ? '样本已分配，下一步更新中心' : phase === 'update' ? '中心已更新，下一步重新分配' : '已收敛'
+    phase === 'init' ? '旗插好了。下一步同学跑过去' : phase === 'assign' ? '同学站好了。下一步挪旗' : phase === 'update' ? '旗挪到中间了。下一步再站队' : '队伍站稳了'
 
   return (
     <LabChrome
@@ -205,7 +271,36 @@ export function KMeansLab() {
       stage={
         <>
           <div className="canvas-wrap" ref={wrapRef}>
-            <canvas ref={canvasRef} />
+            <canvas
+              ref={canvasRef}
+              aria-label="操场小旗与同学站队"
+              onPointerDown={(event) => {
+                if (phase !== 'init') return
+                const pos = locate(event)
+                let best = 0
+                let bestD = Infinity
+                centers.forEach((center, index) => {
+                  const d = Math.hypot(center.x - pos.x, center.y - pos.y)
+                  if (d < bestD) {
+                    bestD = d
+                    best = index
+                  }
+                })
+                if (bestD < 0.08) {
+                  dragIndex.current = best
+                  event.currentTarget.setPointerCapture(event.pointerId)
+                }
+              }}
+              onPointerMove={(event) => {
+                if (dragIndex.current === null) return
+                const pos = locate(event)
+                const index = dragIndex.current
+                setCenters((prev) => prev.map((center, i) => (i === index ? pos : center)))
+              }}
+              onPointerUp={() => {
+                dragIndex.current = null
+              }}
+            />
           </div>
           <div className="metrics">
             <Metric label="当前阶段" value={phaseText} />
@@ -218,7 +313,7 @@ export function KMeansLab() {
       side={
         <>
           <SliderField
-            label="簇数 K"
+            label="旗数 K"
             value={k}
             min={2}
             max={6}
@@ -240,9 +335,9 @@ export function KMeansLab() {
             </div>
           </div>
           <button type="button" className="ghost-btn" onClick={() => reset(preset, k, seed + 1)}>
-            换一组初始中心
+            换一组初始旗
           </button>
-          <p className="hint">方块是中心。圆环数据上，K-Means 往往会按角度切开，而不是分成内外圈。</p>
+          <p className="hint">彩旗是中心，小人是同学。刚插旗时可以拖旗。换成圆环后，队伍常常被按角度切开，不会分成内圈和外圈。</p>
         </>
       }
     />

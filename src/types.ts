@@ -1,4 +1,4 @@
-export type TrackId = 'ml' | 'dl' | 'llm' | 'agent'
+export type TrackId = 'intro' | 'ml' | 'dl' | 'llm' | 'agent'
 
 export interface Track {
   id: TrackId
@@ -29,6 +29,8 @@ export interface ScrollyStep {
   body: string
 }
 
+export type ChallengePrepare = Record<string, string | number | boolean>
+
 export interface PredictChallengeSpec {
   id: string
   prompt: string
@@ -37,8 +39,9 @@ export interface PredictChallengeSpec {
   explanation: string
   verifyHint: string
   prepareLabel: string
-  expectedOutcome: 'settled' | 'oscillate' | 'escaped'
-  prepare: { lr: number; momentum: number }
+  expectedOutcome: string
+  outcomeLabels: Record<string, string>
+  prepare: ChallengePrepare
 }
 
 export interface LessonTeach {
@@ -66,4 +69,20 @@ export interface Lesson {
   pythonNotes: string[]
   quiz: QuizQuestion[]
   teach?: LessonTeach
+}
+
+export type StageItem =
+  | { kind: 'lesson'; slug: string }
+  | { kind: 'planned'; id: string; title: string; summary: string }
+
+export interface Stage {
+  id: string
+  order: number
+  title: string
+  english: string
+  subtitle: string
+  badge: string
+  accent: string
+  wash: string
+  items: StageItem[]
 }
