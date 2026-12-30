@@ -78,6 +78,19 @@ export function KnnLab() {
   const [challengeTick, setChallengeTick] = useState(0)
 
   const result = useMemo(() => predict(points, query, k, metric), [points, query, k, metric])
+  const boundary = useMemo(() => {
+    const cols = 56
+    const rows = 40
+    const labels: Label[] = []
+    for (let r = 0; r < rows; r += 1) {
+      for (let c = 0; c < cols; c += 1) {
+        const x = (c + 0.5) / cols
+        const y = (r + 0.5) / rows
+        labels.push(points.length ? predict(points, { x, y }, k, metric).label : 0)
+      }
+    }
+    return { cols, rows, labels }
+  }, [k, metric, points])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -86,9 +99,9 @@ export function KnnLab() {
       canvas,
       size,
       (px, py, pixelWidth, pixelHeight) => {
-        const x = (px + 0.5) / pixelWidth
-        const y = (py + 0.5) / pixelHeight
-        const label = points.length ? predict(points, { x, y }, k, metric).label : 0
+        const col = Math.min(boundary.cols - 1, Math.floor((px / pixelWidth) * boundary.cols))
+        const row = Math.min(boundary.rows - 1, Math.floor((py / pixelHeight) * boundary.rows))
+        const label = boundary.labels[row * boundary.cols + col] ?? 0
         return label === 0 ? [214, 232, 226, 255] : [244, 214, 220, 255]
       },
       (ctx, width, height) => {
@@ -112,7 +125,7 @@ export function KnnLab() {
         ctx.stroke()
       },
     )
-  }, [k, metric, points, query, result.ranked, size])
+  }, [boundary, points, query, result.ranked, size])
 
   const locate = (event: PointerEvent<HTMLCanvasElement>) => {
     const rect = event.currentTarget.getBoundingClientRect()

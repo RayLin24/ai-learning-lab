@@ -89,6 +89,7 @@ export function OverfitLab() {
   const { wrapRef, size } = useCanvasSize(canvasRef)
   const [degree, setDegree] = useState(3)
   const [playing, setPlaying] = useState(false)
+  const [challengeTick, setChallengeTick] = useState(0)
   const coef = useMemo(() => polyfit(TRAIN, degree), [degree])
   const trainErr = mse(TRAIN, coef)
   const testErr = mse(TEST, coef)
@@ -103,11 +104,13 @@ export function OverfitLab() {
       if (command.type === 'prepare-challenge') {
         setPlaying(false)
         setDegree(asNumber(command.prepare.degree, 9))
+        setChallengeTick((value) => value + 1)
       }
       if (command.type === 'play') setPlaying(true)
       if (command.type === 'reset') {
         setPlaying(false)
         setDegree(3)
+        setChallengeTick(0)
       }
     })
   }, [])
@@ -117,9 +120,9 @@ export function OverfitLab() {
       slug: SLUG,
       outcome,
       status: `复杂度 ${degree}，训练误差 ${fmt(trainErr, 3)}，新题误差 ${fmt(testErr, 3)}`,
-      terminal: degree >= 8 || degree <= 2,
+      terminal: challengeTick > 0 && (degree >= 8 || degree <= 2),
     })
-  }, [degree, outcome, testErr, trainErr])
+  }, [challengeTick, degree, outcome, testErr, trainErr])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -179,6 +182,7 @@ export function OverfitLab() {
           onReset={() => {
             setPlaying(false)
             setDegree(3)
+            setChallengeTick(0)
           }}
         />
       }

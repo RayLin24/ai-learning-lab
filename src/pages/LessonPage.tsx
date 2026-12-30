@@ -82,7 +82,7 @@ export function LessonPage() {
   const teach = lesson.teach
 
   return (
-    <main className="page lesson-layout">
+    <main className="page lesson-layout" key={lesson.slug}>
       <section className="lesson-hero" style={{ ['--accent' as string]: stage?.accent ?? track.accent }}>
         <div className="kicker">
           {stage ? `阶段 ${stage.order} · ${stage.title}` : track.title} · {lesson.english}
@@ -135,7 +135,7 @@ export function LessonPage() {
             renderVisual={(step) => <LessonScrollyVisual slug={lesson.slug} step={step} />}
           />
 
-          <PredictChallenge lessonSlug={lesson.slug} spec={teach.challenge} />
+          <PredictChallenge key={teach.challenge.id} lessonSlug={lesson.slug} spec={teach.challenge} />
 
           <section className="block" id="lab">
             <h2>交互实验台</h2>
