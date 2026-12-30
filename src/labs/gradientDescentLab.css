@@ -1,0 +1,62 @@
+.gd-lab-stage {
+  position: relative;
+}
+
+.gd-status-banner {
+  position: absolute;
+  left: 22px;
+  top: 10px;
+  z-index: 2;
+  max-width: calc(100% - 44px);
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.92);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--ink);
+  pointer-events: none;
+}
+
+.gd-status-banner.settled {
+  background: #e7f4f2;
+  border-color: #0f766e;
+  color: #0f766e;
+}
+
+.gd-status-banner.oscillate {
+  background: #f8efe3;
+  border-color: #e6d3b4;
+  color: #7c4a12;
+}
+
+.gd-status-banner.escaped {
+  background: #fdecec;
+  border-color: #b42318;
+  color: #b42318;
+}
+
+.gd-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.gd-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.gd-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+.gd-swatch.ball { background: #1c1917; }
+.gd-swatch.flag { background: #b45309; }
+.gd-swatch.trail { background: #0f766e; }

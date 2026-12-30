@@ -1,0 +1,307 @@
+.teach-stepper {
+  position: sticky;
+  top: 72px;
+  z-index: 12;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  background: rgba(255, 253, 248, 0.94);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  backdrop-filter: blur(8px);
+}
+
+.lesson-layout #story,
+.lesson-layout #intuition,
+.lesson-layout #steps,
+.lesson-layout #challenge,
+.lesson-layout #lab,
+.lesson-layout #advanced,
+.lesson-layout #quiz {
+  scroll-margin-top: 132px;
+}
+
+.teach-stepper a {
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.teach-stepper a:hover,
+.teach-stepper a:focus-visible {
+  border-color: #1c1917;
+}
+
+.teach-story,
+.teach-analogy,
+.teach-scrolly,
+.teach-challenge,
+.teach-pitfall,
+.teach-advanced {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.teach-story-stage {
+  display: grid;
+  gap: 12px;
+}
+
+.teach-story-frame {
+  background: linear-gradient(180deg, #f7f1e4 0%, #efe4cf 100%);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.teach-story-frame svg,
+.teach-analogy-art svg,
+.teach-scrolly-visual svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.teach-story-caption {
+  margin: 0;
+  line-height: 1.7;
+  color: #3f3a36;
+}
+
+.teach-story-controls,
+.teach-scrolly-controls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.teach-dots {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.teach-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--line-strong);
+  border: 0;
+  padding: 0;
+}
+
+.teach-dot.active {
+  background: #1c1917;
+}
+
+.teach-analogy {
+  display: grid;
+  grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px;
+}
+
+.teach-analogy-art {
+  background: #fffdf8;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.teach-analogy p {
+  margin: 0;
+  line-height: 1.75;
+  color: #3f3a36;
+}
+
+.teach-scrolly {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.teach-scrolly-visual {
+  position: sticky;
+  top: 132px;
+  background: #fffdf8;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.teach-scrolly-steps {
+  display: grid;
+  gap: 12px;
+}
+
+.teach-scrolly-card {
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  border-radius: 16px;
+  padding: 14px 16px;
+  min-height: 132px;
+}
+
+.teach-scrolly-card.active {
+  border-color: #1c1917;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+
+.teach-scrolly-card h3 {
+  font-size: 18px;
+}
+
+.teach-scrolly-card p {
+  margin: 0;
+  line-height: 1.7;
+  color: #3f3a36;
+}
+
+.teach-scrolly.is-paged .teach-scrolly-visual {
+  position: static;
+}
+
+.teach-scrolly.is-paged .teach-scrolly-card {
+  min-height: 0;
+}
+
+.teach-challenge {
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  border-radius: 16px;
+  padding: 16px;
+}
+
+.teach-challenge.passed {
+  background: #e7f4f2;
+  border-color: #0f766e;
+}
+
+.teach-challenge h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.teach-check {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #0f766e;
+  color: #fff;
+  font-size: 13px;
+}
+
+.teach-options {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.teach-option {
+  text-align: left;
+  border: 1px solid var(--line-strong);
+  background: #fff;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.teach-option.picked {
+  border-color: #1c1917;
+}
+
+.teach-option.right {
+  background: #e7f4f2;
+  border-color: #0f766e;
+}
+
+.teach-option.wrong {
+  background: #fdecec;
+  border-color: #b42318;
+}
+
+.teach-pitfall {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f8efe3;
+  border: 1px solid #e6d3b4;
+  color: #7c4a12;
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+.teach-pitfall strong {
+  flex: none;
+}
+
+.teach-advanced {
+  border: 1px dashed var(--line-strong);
+  border-radius: 16px;
+  background: var(--surface-2);
+  padding: 4px 14px 8px;
+}
+
+.teach-advanced summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding: 12px 0;
+}
+
+.teach-advanced[open] {
+  background: var(--surface);
+}
+
+.teach-advanced .formula {
+  margin-top: 0;
+}
+
+@media (max-width: 960px) {
+  .teach-stepper {
+    position: static;
+    top: auto;
+  }
+
+  .lesson-layout #story,
+  .lesson-layout #intuition,
+  .lesson-layout #steps,
+  .lesson-layout #challenge,
+  .lesson-layout #lab,
+  .lesson-layout #advanced,
+  .lesson-layout #quiz {
+    scroll-margin-top: 16px;
+  }
+
+  .teach-analogy,
+  .teach-scrolly {
+    grid-template-columns: 1fr;
+  }
+
+  .teach-scrolly-visual {
+    position: static;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .teach-story-frame,
+  .teach-scrolly-card,
+  .teach-challenge {
+    transition: none;
+  }
+}
