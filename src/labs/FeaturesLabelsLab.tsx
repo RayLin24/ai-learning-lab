@@ -132,7 +132,7 @@ export function FeaturesLabelsLab() {
             <Metric label="是否正确" value={guess ? (correct ? '正确' : '认错了') : '—'} />
           </div>
           <p className={correct ? 'ok' : 'warn'}>
-            {correct ? '当前特征足够把这张卡片认对。' : '当前特征不够，模型把不同水果看成了同一类。'}
+            {correct ? '这些线索够用，这张卡片认对了。' : '线索不够。它把不同水果看成了一种。'}
           </p>
         </div>
       }
@@ -153,7 +153,7 @@ export function FeaturesLabelsLab() {
               大小
             </label>
           </div>
-          <p className="hint">名字是标签，不会出现在输入特征里。只勾选颜色时，黄柠檬和黄香蕉会共用同一条线索。</p>
+          <p className="hint">名字是答案，不会给机器看。只勾颜色时，黄柠檬和黄香蕉看起来一样。</p>
         </>
       }
     />

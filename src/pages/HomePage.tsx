@@ -19,33 +19,33 @@ export function HomePage() {
     <main className="page">
       <section className="hero">
         <div>
-          <div className="kicker">零基础 0 → 1</div>
-          <h1>先分清概念，再亲手把实验做一遍。</h1>
+          <div className="kicker">从零开始</div>
+          <h1>先把聊天助手、水果和死背题看明白。</h1>
           <p className="lead">
-            如果你还没学过 AI，从阶段 1 的三节前置课开始：套娃关系、水果特征和死背题。每节都有故事、交互实验、先猜后看和随堂小测。进度只存在你的浏览器里。
+            没学过也行。第一课把几张生活卡片放进套娃圈。后面再亲手拖参数。进度只留在你这台浏览器里。
           </p>
           <div className="hero-actions">
             <Link className="solid-btn" to={`/lesson/${learned === 0 ? startLesson.slug : nextLesson.slug}`}>
-              {learned === 0 ? '从零开始' : '继续未完成的课'}
+              {learned === 0 ? '从第一课开始' : '接着上没学完的课'}
             </Link>
             <Link className="ghost-btn" to="/roadmap">
-              查看 5 阶段路线
+              看五段路线
             </Link>
           </div>
         </div>
         <div className="stat-card">
-          <span>本地学习进度</span>
+          <span>你已经学了</span>
           <strong>
             {learned} / {lessons.length}
           </strong>
-          <p className="hint">标记“已学”后会写入 localStorage，刷新页面也不会丢。</p>
+          <p className="hint">点“已学”会记在这台电脑上。刷新还在。</p>
           <div className="metrics">
             <div className="metric">
               <span>阶段</span>
               <strong>{stages.length}</strong>
             </div>
             <div className="metric">
-              <span>已上线实验台</span>
+              <span>能玩的实验</span>
               <strong>{lessons.length}</strong>
             </div>
           </div>
@@ -55,26 +55,26 @@ export function HomePage() {
       <section className="section">
         <div className="section-head">
           <div>
-            <h2>零基础怎么开始</h2>
-            <p className="lead">不用先会公式。先建立画面，再动手验证。</p>
+            <h2>一节课怎么上</h2>
+            <p className="lead">先看画面。猜一下。再动手。公式可以晚点再翻。</p>
           </div>
         </div>
         <div className="method-grid">
           <article className="method-card">
-            <h3>1. 看故事</h3>
-            <p>每节先用生活场景引入，比如套娃、水果摊、操场小旗。</p>
+            <h3>看故事</h3>
+            <p>套娃、一筐水果、操场上的旗。先看见事情，再听到名字。</p>
           </article>
           <article className="method-card">
-            <h3>2. 先猜后看</h3>
-            <p>实验前先选出你的预测，再亲手操作，对照结果。</p>
+            <h3>先猜</h3>
+            <p>实验前选一个你觉得会发生的结果。猜错了也没关系。</p>
           </article>
           <article className="method-card">
-            <h3>3. 做实验</h3>
-            <p>播放、单步、重置，拖动参数，立刻看到中间过程。</p>
+            <h3>动手</h3>
+            <p>拖卡片、勾特征、拉复杂度。画面会跟着变。</p>
           </article>
           <article className="method-card">
-            <h3>4. 再小测</h3>
-            <p>公式和 Python 放在进阶抽屉里，想深入时再打开。</p>
+            <h3>对答案</h3>
+            <p>小测在最后。公式和 Python 收在抽屉里，想看再打开。</p>
           </article>
         </div>
       </section>
@@ -82,11 +82,11 @@ export function HomePage() {
       <section className="section">
         <div className="section-head">
           <div>
-            <h2>5 阶段学习路径</h2>
-            <p className="lead">已上线课程可以点进去。尚未上线的规划项会标明“待上线”，不会做成空链接。</p>
+            <h2>五段路</h2>
+            <p className="lead">能点的课已经上线。写着“待上线”的还不能进，免得你点进空页。</p>
           </div>
           <Link className="ghost-btn" to="/roadmap">
-            打开完整路线图
+            打开完整路线
           </Link>
         </div>
         <PathMap compact />

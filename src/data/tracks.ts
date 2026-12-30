@@ -6,7 +6,7 @@ export const tracks: Track[] = [
     order: 0,
     title: '零基础前置',
     english: 'Foundations',
-    subtitle: '先分清 AI、数据和“学会”是什么，再进入会调参数的实验课。',
+    subtitle: '先看套娃、水果和死背题。会调参数的课在后面。',
     accent: '#0f766e',
     wash: '#e7f4f2',
   },

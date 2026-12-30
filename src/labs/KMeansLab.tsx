@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { LabChrome, Metric, PlayButtons, SliderField } from '../components/LabChrome.tsx'
 import { useCanvasSize } from '../hooks/useCanvas.ts'
 import { usePlayLoop } from '../hooks/usePlayLoop.ts'
-import { fillCanvasPixels, restoreCssTransform } from '../lib/canvasPaint.ts'
+import { paintLabFrame } from '../lib/labCanvas.ts'
 import { asNumber, asString, publishLabStatus, subscribeLabCommand } from '../lib/labBridge.ts'
 import { fmt, mulberry32 } from '../lib/math.ts'
 
@@ -224,19 +224,20 @@ export function KMeansLab() {
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
-    const { width, height } = size
-    if (width < 2 || height < 2 || canvas.width < 2 || canvas.height < 2) return
-    fillCanvasPixels(ctx, canvas, () => [255, 253, 248, 255])
-    restoreCssTransform(ctx, canvas, width)
-    points.forEach((point, index) => {
-      const label = labels[index]
-      drawStudent(ctx, point.x * width, point.y * height, label < 0 ? '#a8a29e' : COLORS[label % COLORS.length])
-    })
-    centers.forEach((center, index) => {
-      drawFlag(ctx, center.x * width, center.y * height, COLORS[index % COLORS.length])
-    })
+    paintLabFrame(
+      canvas,
+      size,
+      () => [255, 253, 248, 255],
+      (ctx, width, height) => {
+        points.forEach((point, index) => {
+          const label = labels[index]
+          drawStudent(ctx, point.x * width, point.y * height, label < 0 ? '#a8a29e' : COLORS[label % COLORS.length])
+        })
+        centers.forEach((center, index) => {
+          drawFlag(ctx, center.x * width, center.y * height, COLORS[index % COLORS.length])
+        })
+      },
+    )
   }, [centers, labels, points, size])
 
   const locate = (event: PointerEvent<HTMLCanvasElement>) => {
@@ -248,7 +249,7 @@ export function KMeansLab() {
   }
 
   const phaseText =
-    phase === 'init' ? '已插好旗，下一步同学跑向旗' : phase === 'assign' ? '同学已站队，下一步移动旗' : phase === 'update' ? '旗已移到中心，下一步重新站队' : '队伍已稳定'
+    phase === 'init' ? '旗插好了。下一步同学跑过去' : phase === 'assign' ? '同学站好了。下一步挪旗' : phase === 'update' ? '旗挪到中间了。下一步再站队' : '队伍站稳了'
 
   return (
     <LabChrome
@@ -336,7 +337,7 @@ export function KMeansLab() {
           <button type="button" className="ghost-btn" onClick={() => reset(preset, k, seed + 1)}>
             换一组初始旗
           </button>
-          <p className="hint">彩旗是中心，小人是同学。初始化阶段可拖动旗的位置。圆环数据上，K-Means 往往会按角度切开，而不是分成内外圈。</p>
+          <p className="hint">彩旗是中心，小人是同学。刚插旗时可以拖旗。换成圆环后，队伍常常被按角度切开，不会分成内圈和外圈。</p>
         </>
       }
     />

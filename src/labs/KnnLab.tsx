@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { LabChrome, Metric, PlayButtons, SliderField } from '../components/LabChrome.tsx'
 import { useCanvasSize } from '../hooks/useCanvas.ts'
 import { usePlayLoop } from '../hooks/usePlayLoop.ts'
-import { fillCanvasPixels, restoreCssTransform } from '../lib/canvasPaint.ts'
+import { paintLabFrame } from '../lib/labCanvas.ts'
 import { asNumber, asString, publishLabStatus, subscribeLabCommand } from '../lib/labBridge.ts'
 import { fmt } from '../lib/math.ts'
 
@@ -82,37 +82,36 @@ export function KnnLab() {
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
-    const { width, height } = size
-    if (width < 2 || height < 2 || canvas.width < 2 || canvas.height < 2) return
-
-    fillCanvasPixels(ctx, canvas, (px, py, pixelWidth, pixelHeight) => {
-      const x = (px + 0.5) / pixelWidth
-      const y = (py + 0.5) / pixelHeight
-      const label = points.length ? predict(points, { x, y }, k, metric).label : 0
-      return label === 0 ? [214, 232, 226, 255] : [244, 214, 220, 255]
-    })
-    restoreCssTransform(ctx, canvas, width)
-
-    result.ranked.forEach((item) => {
-      ctx.strokeStyle = 'rgba(28,25,23,0.55)'
-      ctx.lineWidth = 1.6
-      ctx.beginPath()
-      ctx.moveTo(query.x * width, query.y * height)
-      ctx.lineTo(item.point.x * width, item.point.y * height)
-      ctx.stroke()
-    })
-    points.forEach((point) => {
-      drawHouse(ctx, point.x * width, point.y * height, point.label === 0 ? '#0f766e' : '#be123c')
-    })
-    ctx.beginPath()
-    ctx.fillStyle = '#1c1917'
-    ctx.arc(query.x * width, query.y * height, 8, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.strokeStyle = '#fff'
-    ctx.lineWidth = 2
-    ctx.stroke()
+    paintLabFrame(
+      canvas,
+      size,
+      (px, py, pixelWidth, pixelHeight) => {
+        const x = (px + 0.5) / pixelWidth
+        const y = (py + 0.5) / pixelHeight
+        const label = points.length ? predict(points, { x, y }, k, metric).label : 0
+        return label === 0 ? [214, 232, 226, 255] : [244, 214, 220, 255]
+      },
+      (ctx, width, height) => {
+        result.ranked.forEach((item) => {
+          ctx.strokeStyle = 'rgba(28,25,23,0.55)'
+          ctx.lineWidth = 1.6
+          ctx.beginPath()
+          ctx.moveTo(query.x * width, query.y * height)
+          ctx.lineTo(item.point.x * width, item.point.y * height)
+          ctx.stroke()
+        })
+        points.forEach((point) => {
+          drawHouse(ctx, point.x * width, point.y * height, point.label === 0 ? '#0f766e' : '#be123c')
+        })
+        ctx.beginPath()
+        ctx.fillStyle = '#1c1917'
+        ctx.arc(query.x * width, query.y * height, 8, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.strokeStyle = '#fff'
+        ctx.lineWidth = 2
+        ctx.stroke()
+      },
+    )
   }, [k, metric, points, query, result.ranked, size])
 
   const locate = (event: PointerEvent<HTMLCanvasElement>) => {
@@ -257,7 +256,7 @@ export function KnnLab() {
               </button>
             </div>
           </div>
-          <p className="hint">小屋上的旗表示类别。黑点是新住户，连线指向当前 K 个最近邻。拖动新住户可立刻看到投票变化。</p>
+          <p className="hint">小屋上的旗是类别。黑点是新住户。线连着它问到的那几户。拖动黑点，颜色会跟着变。</p>
         </>
       }
     />

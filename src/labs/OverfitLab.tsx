@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { LabChrome, Metric, PlayButtons, SliderField } from '../components/LabChrome.tsx'
 import { useCanvasSize } from '../hooks/useCanvas.ts'
 import { usePlayLoop } from '../hooks/usePlayLoop.ts'
-import { fillCanvasPixels, restoreCssTransform } from '../lib/canvasPaint.ts'
+import { paintLabFrame } from '../lib/labCanvas.ts'
 import { asNumber, publishLabStatus, subscribeLabCommand } from '../lib/labBridge.ts'
 import { fmt, mulberry32 } from '../lib/math.ts'
 
@@ -124,47 +124,46 @@ export function OverfitLab() {
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
-    const { width, height } = size
-    if (width < 2 || height < 2 || canvas.width < 2 || canvas.height < 2) return
+    paintLabFrame(
+      canvas,
+      size,
+      () => [255, 253, 248, 255],
+      (ctx, width, height) => {
+        const toX = (x: number) => ((x + 1.2) / 2.4) * width
+        const toY = (y: number) => ((1.6 - y) / 3.2) * height
 
-    fillCanvasPixels(ctx, canvas, () => [255, 253, 248, 255])
-    restoreCssTransform(ctx, canvas, width)
+        ctx.strokeStyle = '#e4ddd0'
+        ctx.beginPath()
+        ctx.moveTo(toX(-1.2), toY(0))
+        ctx.lineTo(toX(1.2), toY(0))
+        ctx.stroke()
 
-    const toX = (x: number) => ((x + 1.2) / 2.4) * width
-    const toY = (y: number) => ((1.6 - y) / 3.2) * height
+        ctx.strokeStyle = '#0f766e'
+        ctx.lineWidth = 2.4
+        ctx.beginPath()
+        for (let i = 0; i <= 80; i += 1) {
+          const x = -1.15 + (2.3 * i) / 80
+          const y = polyval(coef, x)
+          if (i === 0) ctx.moveTo(toX(x), toY(y))
+          else ctx.lineTo(toX(x), toY(y))
+        }
+        ctx.stroke()
 
-    ctx.strokeStyle = '#e4ddd0'
-    ctx.beginPath()
-    ctx.moveTo(toX(-1.2), toY(0))
-    ctx.lineTo(toX(1.2), toY(0))
-    ctx.stroke()
-
-    ctx.strokeStyle = '#0f766e'
-    ctx.lineWidth = 2.4
-    ctx.beginPath()
-    for (let i = 0; i <= 80; i += 1) {
-      const x = -1.15 + (2.3 * i) / 80
-      const y = polyval(coef, x)
-      if (i === 0) ctx.moveTo(toX(x), toY(y))
-      else ctx.lineTo(toX(x), toY(y))
-    }
-    ctx.stroke()
-
-    TRAIN.forEach((point) => {
-      ctx.fillStyle = '#1c1917'
-      ctx.beginPath()
-      ctx.arc(toX(point.x), toY(point.y), 4.5, 0, Math.PI * 2)
-      ctx.fill()
-    })
-    TEST.forEach((point) => {
-      ctx.strokeStyle = '#be123c'
-      ctx.lineWidth = 2
-      ctx.beginPath()
-      ctx.arc(toX(point.x), toY(point.y), 5, 0, Math.PI * 2)
-      ctx.stroke()
-    })
+        TRAIN.forEach((point) => {
+          ctx.fillStyle = '#1c1917'
+          ctx.beginPath()
+          ctx.arc(toX(point.x), toY(point.y), 4.5, 0, Math.PI * 2)
+          ctx.fill()
+        })
+        TEST.forEach((point) => {
+          ctx.strokeStyle = '#be123c'
+          ctx.lineWidth = 2
+          ctx.beginPath()
+          ctx.arc(toX(point.x), toY(point.y), 5, 0, Math.PI * 2)
+          ctx.stroke()
+        })
+      },
+    )
   }, [coef, size])
 
   return (
@@ -194,13 +193,13 @@ export function OverfitLab() {
             <Metric label="新题误差" value={fmt(testErr, 3)} />
             <Metric label="状态" value={outcome === 'overfit' ? '过拟合' : outcome === 'underfit' ? '欠拟合' : '较合适'} />
           </div>
-          <p className="hint">黑点是训练题，红圈是没见过的新题。曲线越扭，越容易把训练噪声也背下来。</p>
+          <p className="hint">黑点是练习题。红圈是没见过的新题。曲线扭得越厉害，越像把练习纸上的涂改也背下来了。</p>
         </>
       }
       side={
         <>
           <SliderField label="模型复杂度" value={degree} min={1} max={9} step={1} onChange={setDegree} />
-          <p className="hint">这是浏览器里的教学多项式拟合，用来对比训练误差和新题误差，不是某个真实大模型的训练曲线。</p>
+          <p className="hint">这是教学用的曲线拟合。只拿来对比练习误差和新题误差。不是某个真大模型的训练记录。</p>
         </>
       }
     />

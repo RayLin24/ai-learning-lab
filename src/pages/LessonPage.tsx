@@ -139,7 +139,7 @@ export function LessonPage() {
 
           <section className="block" id="lab">
             <h2>交互实验台</h2>
-            <p className="hint">所有计算都在浏览器本地完成。先点播放或下一步，再尝试改参数。</p>
+            <p className="hint">计算都在你的浏览器里跑。先点播放或下一步，再改参数。</p>
             {Lab ? <Lab /> : <p className="warn">实验台尚未注册。</p>}
             <PitfallTip>{teach.pitfall}</PitfallTip>
           </section>
@@ -170,7 +170,7 @@ export function LessonPage() {
 
           <section className="block">
             <h2>交互实验台</h2>
-            <p className="hint">所有计算都在浏览器本地完成。先点播放或下一步，再尝试改参数。</p>
+            <p className="hint">计算都在你的浏览器里跑。先点播放或下一步，再改参数。</p>
             {Lab ? <Lab /> : <p className="warn">实验台尚未注册。</p>}
           </section>
 

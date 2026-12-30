@@ -73,8 +73,8 @@ export function AiFamilyLab() {
   }, [placed.chat])
 
   const feedback = useMemo(() => {
-    if (!chosen) return '先选一张卡片，再点它所属的最内层圈子。'
-    return chosen === card.answer ? '放对了。记住：内圈同时也属于外面所有圈。' : '还不对。想想它是否从数据里学、是否用多层网络、是否主要处理语言。'
+    if (!chosen) return '先点一张卡片，再点它该住的那一层。'
+    return chosen === card.answer ? '放对了。里面那层，也算外面几层。' : '还不对。想想它是不是靠例子学、是不是多层网络、是不是主要在聊天。'
   }, [card.answer, chosen])
 
   return (
@@ -159,7 +159,7 @@ export function AiFamilyLab() {
               ))}
             </div>
           </div>
-          <p className="hint">这里只做教学归类，不会调用真实模型。内圈案例同时也属于外面的圈，但题目问的是最贴切的那一层。</p>
+          <p className="hint">这里只是归类练习，不会去叫真模型。里面的例子也算外面几圈。题目问的是最贴切的那一层。</p>
         </>
       }
     />

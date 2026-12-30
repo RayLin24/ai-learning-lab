@@ -13,13 +13,13 @@ export function RoadmapPage() {
 
   return (
     <main className="page">
-      <div className="kicker">Roadmap</div>
-      <h1>5 阶段闯关路径</h1>
+      <div className="kicker">路线</div>
+      <h1>五段路，从套娃走到智能体</h1>
       <p className="lead">
-        从零基础前置走到智能体。已学节点会点亮，阶段全部完成后获得徽章。当前已学 {learned} / {lessons.length}{' '}
-        节已上线课程；另有 {plannedCount()} 项规划内容待上线，不会链到空页面。建议按阶段推进，也可以单独打开任意已上线实验台。
+        学过的课会点亮。一整段学完，徽章会亮。你现在点亮了 {learned} / {lessons.length} 节。还有 {plannedCount()}{' '}
+        项写着待上线，点不进去。想先玩某一课也行，不用排队。
       </p>
-      <p className="hint">共 {stages.length} 个阶段。进度只保存在当前浏览器。</p>
+      <p className="hint">一共 {stages.length} 段。进度只存在这台浏览器。</p>
       <div className="section">
         <PathMap />
       </div>
