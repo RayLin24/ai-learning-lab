@@ -39,7 +39,10 @@ export function Layout() {
       </header>
       <Outlet />
       <footer className="footer">
-        全部课程在浏览器本地运行，进度保存在 localStorage。无需登录，也无需 API Key。
+        <p>全部课程在浏览器本地运行，进度保存在 localStorage。无需登录，也无需 API Key。</p>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">
+          渝ICP备2021012411号-2
+        </a>
       </footer>
     </div>
   )
