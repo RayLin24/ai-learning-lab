@@ -1,0 +1,150 @@
+.bp-graph-wrap {
+  width: 100%;
+  overflow: hidden;
+  background: #fffdf8;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.bp-graph {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.bp-node rect {
+  fill: #fff;
+  stroke: #d3cbbd;
+  stroke-width: 1.4;
+  transition: fill 180ms ease, stroke 180ms ease;
+}
+
+.bp-node.hot rect {
+  fill: #ecebff;
+  stroke: #4338ca;
+}
+
+.bp-node.back rect {
+  fill: #f8efe3;
+  stroke: #b45309;
+}
+
+.bp-node.chain rect {
+  fill: #e7f4f2;
+  stroke: #0f766e;
+  stroke-width: 2.4;
+}
+
+.bp-node text {
+  font-family: var(--sans);
+  fill: #1c1917;
+}
+
+.bp-node .bp-k {
+  font-size: 12px;
+  fill: #6f675f;
+}
+
+.bp-node .bp-v {
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.bp-fade {
+  transition: opacity 220ms ease;
+}
+
+.bp-edge {
+  fill: none;
+  stroke: #a8a29e;
+  stroke-linecap: round;
+  transition: stroke 180ms ease, stroke-width 180ms ease, opacity 180ms ease;
+}
+
+.bp-edge.pos { stroke: #0f766e; }
+.bp-edge.neg { stroke: #be123c; }
+
+.bp-edge.flow-fwd,
+.bp-edge.flow-back {
+  stroke-dasharray: 8 6;
+}
+
+.bp-edge.flow-fwd {
+  animation: bp-flow-fwd 0.7s linear infinite;
+}
+
+.bp-edge.flow-back {
+  stroke: #b45309;
+  animation: bp-flow-back 0.7s linear infinite;
+}
+
+.bp-edge.chain {
+  stroke: #0f766e;
+  stroke-width: 3.4 !important;
+  opacity: 1;
+}
+
+.bp-edge.dim {
+  opacity: 0.28;
+}
+
+.bp-weight {
+  cursor: pointer;
+}
+
+.bp-weight:focus {
+  outline: none;
+}
+
+.bp-weight:focus rect,
+.bp-weight:focus-visible rect {
+  stroke: #1c1917;
+  stroke-width: 2;
+}
+
+.bp-local {
+  font-family: var(--mono);
+  font-size: 10px;
+  fill: #9a3412;
+}
+
+.bp-edge-label rect {
+  fill: #fffdf8;
+  stroke: #e4ddd0;
+  stroke-width: 1;
+}
+
+.bp-chain-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.bp-chain-box strong {
+  font-family: var(--mono);
+}
+
+@keyframes bp-flow-fwd {
+  to { stroke-dashoffset: -28; }
+}
+
+@keyframes bp-flow-back {
+  to { stroke-dashoffset: 28; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bp-node rect,
+  .bp-edge,
+  .bp-fade {
+    transition: none;
+  }
+  .bp-edge.flow-fwd,
+  .bp-edge.flow-back {
+    animation: none;
+    stroke-dasharray: none;
+  }
+}
